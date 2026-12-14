@@ -1,0 +1,60 @@
+// open-board: one Worker, two SQLite-backed Durable Object classes, the SPA as static assets.
+// `npx wrangler deploy` builds the SPA (build.command), uploads assets, and applies the DO migration.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "open-board",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Vite builds web/ into web/dist before every deploy and every `wrangler dev`.
+  "build": { "command": "npm run build" },
+
+  // schema.sql files load as text modules.
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
+
+  "assets": {
+    "directory": "./web/dist",
+    "binding": "ASSETS",
+    // Deep links like /c/errors-www or /t/812 load index.html; the SPA routes them.
+    "not_found_handling": "single-page-application",
+    // Everything else is a static file served without invoking the Worker (free, no CPU).
+    "run_worker_first": ["/api/*", "/mcp", "/mcp/*", "/.well-known/oauth-*"]
+  },
+
+  "durable_objects": {
+    "bindings": [
+      // One instance per board: idFromName("board:" + name). Owns the log and every projection.
+      { "name": "BOARD", "class_name": "BoardDO" },
+      // One instance: idFromName("directory"). Principals, tokens, the list of boards.
+      { "name": "DIRECTORY", "class_name": "Directory" }
+    ]
+  },
+
+  // Free plan: SQLite-backed classes only.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BoardDO", "Directory"] }],
+
+  // Optional R2 bucket for attachments: with it bound, every new file goes there and direct
+  // uploads over 4 MB work. Off by default, so a deploy works on an account without R2.
+  // README, "Attachments over 4 MB (R2)". scripts/wrangler-r2.mjs switches this line on for tests.
+  // "r2_buckets": [{ "binding": "FILES", "bucket_name": "open-board" }],
+
+  "vars": {
+    // Pin the public mount origin when serving behind a custom domain or proxy.
+    // Empty: taken from the request (fine on workers.dev and in `wrangler dev`).
+    "PUBLIC_URL": "",
+    // Optional Cloudflare Access. Both set: a valid Cf-Access-Jwt-Assertion signs a person in.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    // With FILES bound: the largest direct upload, in bytes. Empty: 100 MB (104857600).
+    "MAX_UPLOAD_BYTES": "",
+    // With FILES bound, optional: R2's S3 endpoint for presigned upload URLs, together with the
+    // secrets R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY. Unset: uploads go through this Worker.
+    "R2_ACCOUNT_ID": "",
+    "R2_BUCKET": ""
+  },
+  // Secrets, not vars: `npx wrangler secret put ADMIN_SECRET` (and ADMIN_SECRET in .dev.vars locally).
+  // UPLOAD_SECRET, optional, signs Worker upload URLs; unset, ADMIN_SECRET does.
+
+  "observability": { "enabled": true }
+}

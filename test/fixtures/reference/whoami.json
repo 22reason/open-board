@@ -1,0 +1,1 @@
+{"actor":"local:user:ada","principal":"local:user:ada","kind":"person","handle":"ada","name":"ada","avatar":null,"profile":null,"expiresAt":"2026-12-19T21:23:44.000Z","can":{"*":["read","post","react","label","sync","manage"]},"board":"http://127.0.0.1:4100/api/board","source":"vb serve"}

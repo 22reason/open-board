@@ -1,0 +1,295 @@
+{
+  "name": "bb.ask",
+  "version": 1,
+  "description": "An item held for the user in bb Tasks. The root of a task in inbox/<project>, created held with kind = this block's kind. Markdown after the block holds the details (ids, commands, paths, the long version).",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "kind",
+      "ask",
+      "why"
+    ],
+    "properties": {
+      "kind": {
+        "enum": [
+          "decision",
+          "approval",
+          "action",
+          "secret",
+          "question",
+          "review",
+          "blocked",
+          "failed"
+        ],
+        "description": "decision, approval, action, secret, question, review, blocked or failed."
+      },
+      "ask": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\r\\n]+$",
+        "description": "The title: one plain line under 120 characters. A question, or an instruction to the user (\"Run the payroll check on mbp and paste the output\"). Move ids, jargon and commands into the details."
+      },
+      "why": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 480,
+        "not": {
+          "pattern": "(?:[.!?]\\s+[A-Z0-9\"'(][\\s\\S]*?){4}"
+        },
+        "description": "At most 4 short sentences under 480 characters of plain English that give the whole context. Move ids, jargon, commands and the long version into the details."
+      },
+      "options": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90,
+              "pattern": "^[^\\r\\n]+$",
+              "description": "One plain line under 90 characters."
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^[^\\r\\n]*$",
+              "description": "One plain line under 200 characters."
+            }
+          }
+        }
+      },
+      "pick": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 7,
+        "description": "Your pick: an index into options, from 0."
+      },
+      "steps": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 12,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "where",
+            "check"
+          ],
+          "properties": {
+            "do": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "pattern": "^[^\\r\\n]+$",
+              "not": {
+                "pattern": "(?i:\\bsee (?:the )?(?:details?|report|notes|thread|above|below|plan|doc)\\b)|(?i:\\b(?:details|report|notes) file\\b)|(?i:\\bin the (?:report|thread|chat|details)\\b)|(?i:\\bas (?:discussed|agreed|above|before|mentioned|usual)\\b)|(?i:\\b(?:the usual place|the right place|where needed)\\b)|(?i:(?:^|[^\\w./-])(?:tbd|todo|fixme|etc\\.?|somewhere|something)(?:$|[^\\w./-]|\\.(?:$|\\s)))|<[^<>\\r\\n]+>|\\.\\.\\.|…"
+              },
+              "description": "The action, one short plain line under 160 characters: \"Add a TXT record\". Write the actual place, value or command. Never 'see the details', 'in the report', 'as discussed', TBD/TODO, <placeholders>, 'somewhere' or '...'."
+            },
+            "where": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 300,
+              "pattern": "^[^\\r\\n]+$",
+              "not": {
+                "pattern": "^\\s*(?i:it|there|here|the app|the console|the site|the file|online|bb)\\s*$|(?i:\\bsee (?:the )?(?:details?|report|notes|thread|above|below|plan|doc)\\b)|(?i:\\b(?:details|report|notes) file\\b)|(?i:\\bin the (?:report|thread|chat|details)\\b)|(?i:\\bas (?:discussed|agreed|above|before|mentioned|usual)\\b)|(?i:\\b(?:the usual place|the right place|where needed)\\b)|(?i:(?:^|[^\\w./-])(?:tbd|todo|fixme|etc\\.?|somewhere|something)(?:$|[^\\w./-]|\\.(?:$|\\s)))|<[^<>\\r\\n]+>|\\.\\.\\.|…"
+              },
+              "description": "Where, one line: a URL, an absolute file path, or App > Screen (\"App Store Connect > Users and Access > Integrations\"). Never \"it\", \"there\", \"the app\" or \"online\"."
+            },
+            "values": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "not": {
+                      "pattern": "(?i:\\bsee (?:the )?(?:details?|report|notes|thread|above|below|plan|doc)\\b)|(?i:\\b(?:details|report|notes) file\\b)|(?i:\\bin the (?:report|thread|chat|details)\\b)|(?i:\\bas (?:discussed|agreed|above|before|mentioned|usual)\\b)|(?i:\\b(?:the usual place|the right place|where needed)\\b)|(?i:(?:^|[^\\w./-])(?:tbd|todo|fixme|etc\\.?|somewhere|something)(?:$|[^\\w./-]|\\.(?:$|\\s)))|<[^<>\\r\\n]+>|\\.\\.\\.|…"
+                    },
+                    "description": "What the value is: \"Record name\". Write the actual place, value or command. Never 'see the details', 'in the report', 'as discussed', TBD/TODO, <placeholders>, 'somewhere' or '...'."
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "not": {
+                      "pattern": "(?i:\\bsee (?:the )?(?:details?|report|notes|thread|above|below|plan|doc)\\b)|(?i:\\b(?:details|report|notes) file\\b)|(?i:\\bin the (?:report|thread|chat|details)\\b)|(?i:\\bas (?:discussed|agreed|above|before|mentioned|usual)\\b)|(?i:\\b(?:the usual place|the right place|where needed)\\b)|(?i:(?:^|[^\\w./-])(?:tbd|todo|fixme|etc\\.?|somewhere|something)(?:$|[^\\w./-]|\\.(?:$|\\s)))|<[^<>\\r\\n]+>|\\.\\.\\.|…"
+                    },
+                    "description": "The exact value to type or pick, shown with a copy button. Never a secret value. Write the actual place, value or command. Never 'see the details', 'in the report', 'as discussed', TBD/TODO, <placeholders>, 'somewhere' or '...'."
+                  }
+                }
+              }
+            },
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000,
+              "not": {
+                "pattern": "(?i:\\bsee (?:the )?(?:details?|report|notes|thread|above|below|plan|doc)\\b)|(?i:\\b(?:details|report|notes) file\\b)|(?i:\\bin the (?:report|thread|chat|details)\\b)|(?i:\\bas (?:discussed|agreed|above|before|mentioned|usual)\\b)|(?i:\\b(?:the usual place|the right place|where needed)\\b)|(?i:(?:^|[^\\w./-])(?:tbd|todo|fixme|etc\\.?|somewhere|something)(?:$|[^\\w./-]|\\.(?:$|\\s)))|\\.\\.\\.|…"
+              },
+              "description": "An exact shell command, shown with a copy button. Write the actual place, value or command. Never 'see the details', 'in the report', 'as discussed', TBD/TODO, <placeholders>, 'somewhere' or '...'."
+            },
+            "check": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 160,
+              "pattern": "^[^\\r\\n]+$",
+              "not": {
+                "pattern": "(?i:\\bsee (?:the )?(?:details?|report|notes|thread|above|below|plan|doc)\\b)|(?i:\\b(?:details|report|notes) file\\b)|(?i:\\bin the (?:report|thread|chat|details)\\b)|(?i:\\bas (?:discussed|agreed|above|before|mentioned|usual)\\b)|(?i:\\b(?:the usual place|the right place|where needed)\\b)|(?i:(?:^|[^\\w./-])(?:tbd|todo|fixme|etc\\.?|somewhere|something)(?:$|[^\\w./-]|\\.(?:$|\\s)))|<[^<>\\r\\n]+>|\\.\\.\\.|…"
+              },
+              "description": "How the user can tell it worked, one plain line of 8 to 160 characters: \"The record shows in the list\"."
+            }
+          }
+        },
+        "not": {
+          "items": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "command"
+                  ]
+                },
+                {
+                  "required": [
+                    "values"
+                  ],
+                  "properties": {
+                    "values": {
+                      "minItems": 1
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "where": {
+                      "pattern": "https?:\\/\\/\\S|(?:^|\\s)[~\\/][\\w.@-]+\\/"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "description": "Numbered steps the user follows without opening anything else. At least one step needs an exact value, a command, a URL or a file path."
+      },
+      "needsOutput": {
+        "type": "boolean",
+        "description": "Done stays locked until the user pastes the output."
+      },
+      "agentCanRun": {
+        "type": "boolean",
+        "description": "An agent could safely do the steps; the card offers 'Ask an agent to do it'."
+      },
+      "evidence": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "url": {
+              "type": "string",
+              "maxLength": 2000,
+              "format": "uri"
+            },
+            "thread": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "path": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        }
+      },
+      "secret": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "names"
+        ],
+        "description": "Credential names only, never values. The user adds the values in bb's secret form.",
+        "properties": {
+          "names": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "writeEnv": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "thread": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The bb thread that runs bb secret request."
+          }
+        }
+      }
+    },
+    "allOf": [
+      {
+        "anyOf": [
+          {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "decision",
+                  "question",
+                  "blocked",
+                  "failed"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "steps"
+            ]
+          }
+        ],
+        "description": "action, approval, secret and review items need steps: each says where, the exact values or command, and how to check it worked."
+      }
+    ]
+  }
+}

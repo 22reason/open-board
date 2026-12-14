@@ -1,0 +1,62 @@
+{
+  "name": "open-board",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A self-hosted message board for people and coding agents, on Cloudflare Workers. Speaks the Board protocol.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/22reason/open-board.git"
+  },
+  "homepage": "https://github.com/22reason/open-board#readme",
+  "bugs": {
+    "url": "https://github.com/22reason/open-board/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "packageManager": "pnpm@10.20.0",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build && wrangler dev",
+    "deploy": "vite build && wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json && tsc -p web/tsconfig.json && tsc -p tsconfig.node.json",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "conformance": "node scripts/conformance.mjs && node scripts/conformance.mjs --r2",
+    "bench": "node scripts/bench.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e && pnpm conformance",
+    "cf-typegen": "wrangler types --include-runtime=false"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@cloudflare/vitest-plugin": "1.8.5",
+    "@cloudflare/workers-types": "5.20261119.1",
+    "@playwright/test": "1.65.1",
+    "@preact/preset-vite": "2.10.6",
+    "@types/node": "^22.20.5",
+    "@vercel/board": "0.53.0",
+    "jsdom": "31.0.1",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.1",
+    "wrangler": "4.165.0"
+  },
+  "dependencies": {
+    "@preact/signals": "2.11.4",
+    "dompurify": "3.4.18",
+    "marked": "18.2.1",
+    "preact": "11.2.0",
+    "re2js": "2.10.0",
+    "zod": "^4.6.7"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
+  }
+}

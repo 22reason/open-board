@@ -1,0 +1,38 @@
+{
+  "name": "bb.answer",
+  "version": 1,
+  "description": "What the user did, on their reply in an item's or a task's thread. The reply's text says it in words; this block says which button they pressed. The bb Tasks notifier acts on it: unblock (answers), cancel (dismiss, cancel), then wakes the owner.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "action"
+    ],
+    "properties": {
+      "action": {
+        "enum": [
+          "pick",
+          "text",
+          "approve",
+          "deny",
+          "done",
+          "looks_good",
+          "retry",
+          "agent",
+          "secret_added",
+          "dismiss",
+          "cancel"
+        ],
+        "description": "dismiss: call off an item. cancel: call off a work task. Anything else answers an item or a held task."
+      },
+      "option": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 31
+      },
+      "tookPick": {
+        "type": "boolean"
+      }
+    }
+  }
+}

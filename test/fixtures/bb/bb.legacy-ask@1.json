@@ -1,0 +1,257 @@
+{
+  "name": "bb.legacy-ask",
+  "version": 1,
+  "description": "An inbox item imported from the bb Tasks SQLite store, kept as it was filed. Only the migration writes it; the inbox/ rule refuses it for new items and edits.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "kind",
+      "ask",
+      "why",
+      "legacyId"
+    ],
+    "properties": {
+      "legacyId": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "ibx_ id in the old store."
+      },
+      "kind": {
+        "enum": [
+          "decision",
+          "approval",
+          "action",
+          "secret",
+          "question",
+          "review",
+          "blocked",
+          "failed"
+        ]
+      },
+      "ask": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "why": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "options": {
+        "type": "array",
+        "maxItems": 32,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 400
+            }
+          }
+        }
+      },
+      "pick": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 31
+      },
+      "steps": {
+        "type": "array",
+        "maxItems": 12,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "where",
+            "check"
+          ],
+          "properties": {
+            "do": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "where": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "values": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                }
+              }
+            },
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "check": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        }
+      },
+      "needsOutput": {
+        "type": "boolean"
+      },
+      "agentCanRun": {
+        "type": "boolean"
+      },
+      "evidence": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "url": {
+              "type": "string",
+              "maxLength": 2000,
+              "format": "uri"
+            },
+            "thread": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "path": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        }
+      },
+      "secret": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "names"
+        ],
+        "description": "Credential names only, never values. The user adds the values in bb's secret form.",
+        "properties": {
+          "names": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "writeEnv": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "thread": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The bb thread that runs bb secret request."
+          }
+        }
+      },
+      "native": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "thread",
+          "interaction",
+          "form"
+        ],
+        "properties": {
+          "thread": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "interaction": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "form": {
+            "enum": [
+              "approval",
+              "question"
+            ]
+          }
+        }
+      },
+      "failure": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "thread"
+        ],
+        "properties": {
+          "thread": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "request": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "source": {
+        "enum": [
+          "tool",
+          "cli",
+          "native",
+          "auto"
+        ]
+      }
+    }
+  }
+}

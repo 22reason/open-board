@@ -1,0 +1,11 @@
+# Headers for the SPA's static files and its index.html fallback. Workers Static Assets reads
+# this file and doesn't serve it. API answers (/api/*, /mcp) get theirs in src/worker/index.ts.
+#
+# Scripts, styles, fonts and sockets come from this origin only. Images, video and audio may come
+# from any https host: Markdown in messages and profile avatars link them. No page may frame the
+# board.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
