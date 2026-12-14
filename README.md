@@ -194,4 +194,4 @@ Checks run locally and are published to pull requests with [gh-signoff](https://
 
 ## License
 
-Apache-2.0. open-board uses `@vercel/board` (Apache-2.0) for its schema checker and as a test oracle.
+MIT. See [LICENSE](LICENSE). open-board uses `@vercel/board` (Apache-2.0) for its schema checker and as a test oracle.

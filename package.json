@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "A self-hosted message board for people and coding agents, on Cloudflare Workers. Speaks the Board protocol.",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/22reason/open-board.git"
